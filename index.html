@@ -59,7 +59,7 @@ BetterRouter
 <div class="side-label">API</div>
 <a href="#api">接口列表</a>
 <a href="#protocols">协议示例</a>
-<a href="#images">图片输入</a>
+<a href="#images">图片接口</a>
 <a href="#models">支持的模型</a>
 <a href="#errors">错误处理</a>
 <div class="side-label">帮助</div>
@@ -123,12 +123,14 @@ print(resp.choices[0].message.content)</code></pre><button class="copy-button" a
 <tr><th>用途</th><th>方法</th><th>路径</th></tr>
 <tr><td>对话补全</td><td>POST</td><td><code>/v1/chat/completions</code></td></tr>
 <tr><td>OpenAI Responses</td><td>POST</td><td><code>/v1/responses</code></td></tr>
+<tr><td>OpenAI 图片生成</td><td>POST</td><td><code>/v1/images/generations</code></td></tr>
+<tr><td>OpenAI 图片编辑</td><td>POST</td><td><code>/v1/images/edits</code></td></tr>
 <tr><td>Anthropic Messages</td><td>POST</td><td><code>/v1/messages</code></td></tr>
 <tr><td>Gemini generateContent</td><td>POST</td><td><code>/v1beta/models/{model}:generateContent</code></td></tr>
 <tr><td>模型列表</td><td>GET</td><td><code>/v1/models</code></td></tr>
 <tr><td>文本向量</td><td>POST</td><td><code>/v1/embeddings</code></td></tr>
 </table>
-<p>OpenAI 接口使用 <code>Authorization: Bearer</code>；Messages 使用 <code>x-api-key</code>；Gemini 使用 <code>x-goog-api-key</code>。三种协议都需要带 <code>Content-Type: application/json</code>。</p>
+<p>OpenAI 接口使用 <code>Authorization: Bearer</code>；Messages 使用 <code>x-api-key</code>；Gemini 使用 <code>x-goog-api-key</code>。JSON 请求带 <code>Content-Type: application/json</code>；图片编辑接口使用 <code>multipart/form-data</code>，由 curl 自动设置。</p>
 
 <h2 id="protocols">协议示例</h2>
 <p>以下示例使用 BetterRouter API 域名，并按各家公开协议的请求与响应结构编写。模型 ID 请使用控制台中显示的完整名称；具体可用协议和模型以账号权限及控制台配置为准。</p>
@@ -209,10 +211,10 @@ print(resp.choices[0].message.content)</code></pre><button class="copy-button" a
   }
 }</code></pre>
 
-<h2 id="images">图片输入</h2>
-<p>支持视觉输入的模型可以在文本问题中附带图片。OpenAI Responses 使用可访问的图片 URL；Gemini 示例使用 Base64 图片数据。图片大小、格式和可用性以具体模型限制为准。</p>
+<h2 id="images">图片接口</h2>
+<p>图片理解是把图片交给模型分析；图片生成和编辑则使用 Images API，是不同的接口。图片大小、格式及模型支持情况以控制台配置为准。</p>
 
-<h3>OpenAI Responses 图片请求</h3>
+<h3>OpenAI Responses 图片理解</h3>
 <div class="code-block"><pre><code>curl https://api.betterrouter.cloud/v1/responses \
   -H "Authorization: Bearer sk-你的key" \
   -H "Content-Type: application/json" \
@@ -230,6 +232,35 @@ print(resp.choices[0].message.content)</code></pre><button class="copy-button" a
       ]
     }]
   }'</code></pre><button class="copy-button" aria-label="复制 OpenAI 图片请求示例" title="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></svg></button></div>
+
+<h3>OpenAI 图片生成</h3>
+<p>使用 <code>POST /v1/images/generations</code>，传入提示词和支持图片生成的模型 ID。图片结果通常以 Base64 放在 <code>data[0].b64_json</code> 中。</p>
+<div class="code-block"><pre><code>curl https://api.betterrouter.cloud/v1/images/generations \
+  -H "Authorization: Bearer sk-你的key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "gpt-image-1",
+    "prompt": "一只坐在窗边的橘猫，柔和的晨光，插画风格",
+    "size": "1024x1024"
+  }'</code></pre><button class="copy-button" aria-label="复制 OpenAI 图片生成示例" title="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0 2 2v7a2 2 0 0 0 2 2h3"/></svg></button></div>
+<pre><code>{
+  "created": 1730000000,
+  "data": [{"b64_json": "BASE64_IMAGE_DATA"}]
+}</code></pre>
+
+<h3>OpenAI 图片编辑</h3>
+<p>使用 <code>POST /v1/images/edits</code>。图片通过 multipart 表单上传；不要手动设置 <code>Content-Type</code>，否则可能缺少 boundary。</p>
+<div class="code-block"><pre><code>curl https://api.betterrouter.cloud/v1/images/edits \
+  -H "Authorization: Bearer sk-你的key" \
+  -F "model=gpt-image-1" \
+  -F "image=@input.png" \
+  -F "prompt=把背景改成浅蓝色，保持主体不变" \
+  -F "size=1024x1024"</code></pre><button class="copy-button" aria-label="复制 OpenAI 图片编辑示例" title="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0 2 2v7a2 2 0 0 0 2 2h3"/></svg></button></div>
+<p>编辑响应同样从 <code>data[0].b64_json</code> 读取生成图片：</p>
+<pre><code>{
+  "created": 1730000000,
+  "data": [{"b64_json": "BASE64_IMAGE_DATA"}]
+}</code></pre>
 
 <h3>Gemini 图片请求</h3>
 <p>将图片转为 Base64 后填入 <code>inline_data.data</code>，并按图片实际格式填写 MIME type。不要把 <code>data:image/...;base64,</code> 前缀放进 data 值。</p>
