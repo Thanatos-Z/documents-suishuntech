@@ -32,6 +32,7 @@ h2{font-size:28px;margin:56px 0 16px;scroll-margin-top:84px}h3{font-size:18px;ma
 p,li{color:#d4d4db}code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
 .code-block{position:relative;margin:14px 0}.code-block pre{margin:0;padding:18px 52px 18px 18px}
 pre{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:auto}pre code{color:#e8e8ec}
+.token-key{color:#8ab4f8}.token-string{color:#a5d6a7}.token-number{color:#f2bd6d}.token-literal,.token-keyword{color:#c792ea}.token-command{color:#82aaff}.token-flag{color:#f2bd6d}.token-url{color:#78dce8}.token-punctuation{color:#a1a1aa}
 .copy-button{position:absolute;right:10px;top:10px;width:32px;height:32px;border:1px solid var(--line);border-radius:8px;background:#1b1b21;color:#aaaab5;display:grid;place-items:center;cursor:pointer}.copy-button:hover{color:#fff;border-color:#484854}.copy-button svg{width:15px;height:15px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:16px 0}
 .api-example{margin:16px 0;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
@@ -327,6 +328,38 @@ document.querySelectorAll('.copy-button').forEach(function(button) {
     }, 1200);
   });
 });
+
+function escapeHtml(text) {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function highlightCode(code) {
+  var text = code.textContent;
+  var language = /^\s*curl\b/.test(text) ? 'bash' : /^\s*(?:from|import)\s/.test(text) ? 'python' : /^\s*[\[{]/.test(text) ? 'json' : 'text';
+  var tokens = /("(?:\\.|[^"\\])*"(?=\s*:)|"(?:\\.|[^"\\])*"|https?:\/\/[^\s'"]+|--?[A-Za-z][\w-]*|\b(?:curl|from|import|as|print|True|False|None|true|false|null)\b|\b\d+(?:\.\d+)?\b|[{}\[\]():,])/g;
+  code.classList.add('language-' + language);
+  code.innerHTML = text.replace(tokens, function(token, offset) {
+    var className = 'token-punctuation';
+    if (token.charAt(0) === '"') {
+      className = /^\s*:/.test(text.slice(offset + token.length)) ? 'token-key' : 'token-string';
+    } else if (/^https?:\/\//.test(token)) {
+      className = 'token-url';
+    } else if (/^--?[A-Za-z]/.test(token)) {
+      className = 'token-flag';
+    } else if (/^\d/.test(token)) {
+      className = 'token-number';
+    } else if (/^(?:true|false|null|True|False|None)$/.test(token)) {
+      className = 'token-literal';
+    } else if (/^(?:from|import|as|print)$/.test(token)) {
+      className = 'token-keyword';
+    } else if (token === 'curl') {
+      className = 'token-command';
+    }
+    return '<span class="' + className + '">' + escapeHtml(token) + '</span>';
+  });
+}
+
+document.querySelectorAll('pre code').forEach(highlightCode);
 
 var search = document.getElementById('search');
 var noResults = document.getElementById('no-results');
