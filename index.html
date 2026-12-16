@@ -8,49 +8,100 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/logo-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/logo-180.png">
 <style>
-:root{color-scheme:dark;--bg:#0a0a0c;--panel:#141418;--text:#f5f5f7;--muted:#a1a1a6;--line:#2a2a30;--accent:#2997ff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+:root{color-scheme:dark;--bg:#09090b;--sidebar:#0d0d10;--panel:#141419;--panel-hover:#18181f;--text:#f7f7fa;--muted:#9b9ba6;--line:#292931;--accent:#2997ff;--accent-soft:rgba(41,151,255,.12)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
-.wrap{max-width:880px;margin:0 auto;padding:56px 24px 80px}
-nav{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:56px;color:var(--muted);font-size:14px}
-h1{font-size:44px;line-height:1.15;margin:0 0 12px;letter-spacing:-.02em}
-.lead{color:var(--muted);font-size:18px;margin:0 0 48px}
-h2{font-size:26px;margin:48px 0 14px}h3{font-size:18px;margin:28px 0 8px}
-p,li{color:#d6d6da}code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
-pre{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;overflow:auto}
-pre code{color:#e8e8ec}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:16px 0}
+.sidebar{position:fixed;inset:0 auto 0 0;width:260px;background:var(--sidebar);border-right:1px solid var(--line);padding:26px 20px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;height:36px;margin-bottom:26px;color:var(--text);font-weight:700;font-size:16px}
+.brand-mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#55aaff,#246cf3);display:grid;place-items:center;box-shadow:0 8px 24px rgba(41,151,255,.18)}
+.brand-mark svg{width:17px;height:17px}
+.search{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;background:#111115;color:var(--text);padding:0 12px 0 36px;outline:none;font:inherit;font-size:13px}
+.search:focus{border-color:#3b82c9;box-shadow:0 0 0 3px var(--accent-soft)}
+.search-wrap{position:relative;margin-bottom:24px}.search-wrap svg{position:absolute;left:12px;top:12px;width:16px;height:16px;color:var(--muted)}
+.side-nav{display:flex;flex-direction:column;gap:3px}.side-nav a{color:#b9b9c2;border-radius:8px;padding:7px 10px;font-size:14px}.side-nav a:hover,.side-nav a.active{background:var(--accent-soft);color:#79baff;text-decoration:none}
+.side-label{color:#70707c;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin:20px 10px 8px}
+.main{margin-left:260px}.topbar{height:64px;position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:0 32px;border-bottom:1px solid rgba(42,42,48,.8);background:rgba(9,9,11,.82);backdrop-filter:blur(16px)}
+.topbar a{height:36px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--line);border-radius:9px;color:#dadae1;font-size:13px}.topbar a.primary{background:var(--text);border-color:var(--text);color:#111114;font-weight:650}.topbar a:hover{text-decoration:none;border-color:#44444f}
+.wrap{max-width:940px;margin:0 auto;padding:64px 48px 80px}
+h1{font-size:48px;line-height:1.12;margin:0 0 14px;letter-spacing:-.035em}
+.lead{max-width:680px;color:var(--muted);font-size:18px;margin:0 0 38px}
+.status-line{display:inline-flex;align-items:center;gap:8px;color:#a7a7b1;font-size:13px;margin-bottom:16px}.status-dot{width:8px;height:8px;border-radius:50%;background:#30d158;box-shadow:0 0 12px rgba(48,209,88,.45)}
+.feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:30px 0 54px}
+.feature{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;color:inherit}.feature:hover{background:var(--panel-hover);border-color:#383843;text-decoration:none}.feature-icon{width:32px;height:32px;border-radius:8px;background:var(--accent-soft);color:#68b1ff;display:grid;place-items:center;margin-bottom:12px}.feature strong{display:block;margin-bottom:4px}.feature span{display:block;color:var(--muted);font-size:13px;line-height:1.55}
+h2{font-size:28px;margin:56px 0 16px;scroll-margin-top:84px}h3{font-size:18px;margin:28px 0 10px;scroll-margin-top:84px}
+p,li{color:#d4d4db}code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
+.code-block{position:relative;margin:14px 0}.code-block pre{margin:0;padding:18px 52px 18px 18px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:auto}pre code{color:#e8e8ec}
+.copy-button{position:absolute;right:10px;top:10px;width:32px;height:32px;border:1px solid var(--line);border-radius:8px;background:#1b1b21;color:#aaaab5;display:grid;place-items:center;cursor:pointer}.copy-button:hover{color:#fff;border-color:#484854}.copy-button svg{width:15px;height:15px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:16px 0}
 table{width:100%;border-collapse:collapse;margin:16px 0}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
 footer{margin-top:72px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:24px}
+.no-results{display:none;border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--muted);margin-top:20px}
+.hidden{display:none!important}
+@media(max-width:900px){.sidebar{width:220px}.main{margin-left:220px}.wrap{padding:48px 32px}.feature-grid{grid-template-columns:1fr}}
+@media(max-width:680px){.sidebar{display:none}.main{margin-left:0}.topbar{padding:0 16px}.topbar a:first-child{display:none}.wrap{padding:38px 20px 64px}h1{font-size:38px}.lead{font-size:16px}.feature-grid{grid-template-columns:1fr}.feature{padding:16px}table{font-size:13px}th,td{padding:9px 8px}}
 </style>
 </head>
 <body>
-<main class="wrap">
-<nav>
-<a href="#start">快速开始</a><a href="#api">接口</a><a href="#models">模型</a><a href="#errors">错误处理</a><a href="#faq">常见问题</a>
+<aside class="sidebar">
+<a class="brand" href="#" aria-label="BetterRouter 文档首页">
+<span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M7 12h10M10 17h4"/></svg></span>
+BetterRouter
+</a>
+<div class="search-wrap">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+<input class="search" id="search" type="search" placeholder="搜索文档..." aria-label="搜索文档">
+</div>
+<nav class="side-nav" aria-label="文档目录">
+<div class="side-label">文档</div>
+<a class="active" href="#overview">概览</a>
+<a href="#start">快速开始</a>
+<div class="side-label">API</div>
+<a href="#api">接口列表</a>
+<a href="#models">支持的模型</a>
+<a href="#errors">错误处理</a>
+<div class="side-label">帮助</div>
+<a href="#faq">常见问题</a>
 </nav>
+</aside>
+
+<main class="main">
+<header class="topbar">
+<a href="https://docs.betterrouter.cloud">文档首页</a>
+<a class="primary" href="https://console.betterrouter.cloud">打开控制台</a>
+</header>
+<div class="wrap" id="overview">
+<div class="status-line"><span class="status-dot"></span>API 服务运行正常</div>
 
 <h1>BetterRouter 文档</h1>
 <p class="lead">一个 key，接入所有模型。接口兼容 OpenAI 格式，现有代码改个地址和 key 就能用。</p>
+
+<div class="feature-grid">
+<a class="feature" href="#start"><div class="feature-icon">→</div><strong>快速接入</strong><span>几分钟完成配置，立即发起第一条请求。</span></a>
+<a class="feature" href="#api"><div class="feature-icon">{ }</div><strong>兼容 OpenAI</strong><span>沿用熟悉的接口格式和 SDK 调用方式。</span></a>
+<a class="feature" href="#errors"><div class="feature-icon">?</div><strong>稳定可靠</strong><span>了解状态码、额度限制和重试策略。</span></a>
+</div>
 
 <div class="card">
 <p style="margin:0">控制台：<a href="https://console.betterrouter.cloud">console.betterrouter.cloud</a><br>
 API 地址：<code>https://api.betterrouter.cloud/v1</code></p>
 </div>
+<div class="no-results" id="no-results">没有找到匹配的文档内容。</div>
 
 <h2 id="start">快速开始</h2>
 <p>登录控制台创建令牌，拿到 key 后按下面方式调用。key 只放在请求头里，不要写进前端代码，也不要发到公开仓库。</p>
 
 <h3>curl</h3>
-<pre><code>curl https://api.betterrouter.cloud/v1/chat/completions \
+<div class="code-block"><pre><code>curl https://api.betterrouter.cloud/v1/chat/completions \
   -H "Authorization: Bearer sk-你的key" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "模型名称",
     "messages": [{"role": "user", "content": "你好"}]
-  }'</code></pre>
+  }'</code></pre><button class="copy-button" aria-label="复制 curl 示例" title="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></svg></button></div>
 
 <h3>Python</h3>
-<pre><code>from openai import OpenAI
+<div class="code-block"><pre><code>from openai import OpenAI
 
 client = OpenAI(
     api_key="sk-你的key",
@@ -61,7 +112,7 @@ resp = client.chat.completions.create(
     model="模型名称",
     messages=[{"role": "user", "content": "你好"}],
 )
-print(resp.choices[0].message.content)</code></pre>
+print(resp.choices[0].message.content)</code></pre><button class="copy-button" aria-label="复制 Python 示例" title="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></svg></button></div>
 
 <p>流式输出把参数 <code>stream</code> 设为 <code>true</code> 即可，其余写法和 OpenAI SDK 一致。</p>
 
@@ -96,6 +147,53 @@ print(resp.choices[0].message.content)</code></pre>
 <p>支持自定义 OpenAI 接口地址的客户端都能接，地址填 <code>https://api.betterrouter.cloud/v1</code>，key 填控制台创建的令牌。</p>
 
 <footer>BetterRouter · <a href="https://console.betterrouter.cloud">进入控制台</a></footer>
+</div>
 </main>
+<script>
+document.querySelectorAll('.copy-button').forEach(function(button) {
+  button.addEventListener('click', async function() {
+    var code = button.parentElement.querySelector('code').innerText;
+    await navigator.clipboard.writeText(code);
+    button.style.color = '#30d158';
+    button.title = '已复制';
+    setTimeout(function() {
+      button.style.color = '';
+      button.title = '复制代码';
+    }, 1200);
+  });
+});
+
+var search = document.getElementById('search');
+var noResults = document.getElementById('no-results');
+search.addEventListener('input', function() {
+  var query = search.value.trim().toLowerCase();
+  var matched = 0;
+  document.querySelectorAll('h2').forEach(function(heading) {
+    var section = [heading];
+    var node = heading.nextElementSibling;
+    while (node && node.tagName !== 'H2') {
+      section.push(node);
+      node = node.nextElementSibling;
+    }
+    var text = section.map(function(item) { return item.textContent.toLowerCase(); }).join(' ');
+    var visible = !query || text.includes(query);
+    section.forEach(function(item) { item.classList.toggle('hidden', !visible); });
+    if (visible && query) matched++;
+  });
+  noResults.style.display = query && matched === 0 ? 'block' : 'none';
+});
+
+var navLinks = document.querySelectorAll('.side-nav a');
+var observed = document.querySelectorAll('h2[id], #overview');
+var observer = new IntersectionObserver(function(entries) {
+  entries.forEach(function(entry) {
+    if (!entry.isIntersecting) return;
+    navLinks.forEach(function(link) {
+      link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+    });
+  });
+}, {rootMargin:'-20% 0px -70% 0px'});
+observed.forEach(function(section) { observer.observe(section); });
+</script>
 </body>
 </html>
