@@ -34,7 +34,7 @@ p,li{color:#d4d4db}code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
 pre{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:auto}pre code{color:#e8e8ec}
 .copy-button{position:absolute;right:10px;top:10px;width:32px;height:32px;border:1px solid var(--line);border-radius:8px;background:#1b1b21;color:#aaaab5;display:grid;place-items:center;cursor:pointer}.copy-button:hover{color:#fff;border-color:#484854}.copy-button svg{width:15px;height:15px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:16px 0}
-table{width:100%;border-collapse:collapse;margin:16px 0}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+table{width:100%;border-collapse:collapse;margin:16px 0}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}th{color:var(--muted);font-weight:600}td code{overflow-wrap:anywhere}
 footer{margin-top:72px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:24px}
 .no-results{display:none;border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--muted);margin-top:20px}
 .hidden{display:none!important}
@@ -58,6 +58,8 @@ BetterRouter
 <a href="#start">快速开始</a>
 <div class="side-label">API</div>
 <a href="#api">接口列表</a>
+<a href="#protocols">协议示例</a>
+<a href="#images">图片输入</a>
 <a href="#models">支持的模型</a>
 <a href="#errors">错误处理</a>
 <div class="side-label">帮助</div>
@@ -120,10 +122,134 @@ print(resp.choices[0].message.content)</code></pre><button class="copy-button" a
 <table>
 <tr><th>用途</th><th>方法</th><th>路径</th></tr>
 <tr><td>对话补全</td><td>POST</td><td><code>/v1/chat/completions</code></td></tr>
+<tr><td>OpenAI Responses</td><td>POST</td><td><code>/v1/responses</code></td></tr>
+<tr><td>Anthropic Messages</td><td>POST</td><td><code>/v1/messages</code></td></tr>
+<tr><td>Gemini generateContent</td><td>POST</td><td><code>/v1beta/models/{model}:generateContent</code></td></tr>
 <tr><td>模型列表</td><td>GET</td><td><code>/v1/models</code></td></tr>
 <tr><td>文本向量</td><td>POST</td><td><code>/v1/embeddings</code></td></tr>
 </table>
-<p>请求头统一带 <code>Authorization: Bearer sk-你的key</code> 和 <code>Content-Type: application/json</code>。</p>
+<p>OpenAI 接口使用 <code>Authorization: Bearer</code>；Messages 使用 <code>x-api-key</code>；Gemini 使用 <code>x-goog-api-key</code>。三种协议都需要带 <code>Content-Type: application/json</code>。</p>
+
+<h2 id="protocols">协议示例</h2>
+<p>以下示例使用 BetterRouter API 域名，并按各家公开协议的请求与响应结构编写。模型 ID 请使用控制台中显示的完整名称；具体可用协议和模型以账号权限及控制台配置为准。</p>
+
+<h3 id="messages">Anthropic Messages</h3>
+<p>使用 <code>POST /v1/messages</code>。请求需包含 <code>x-api-key</code> 和 <code>anthropic-version</code>。</p>
+<div class="code-block"><pre><code>curl https://api.betterrouter.cloud/v1/messages \
+  -H "x-api-key: sk-你的key" \
+  -H "anthropic-version: 2023-06-01" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "claude-模型名称",
+    "max_tokens": 512,
+    "messages": [
+      {"role": "user", "content": "你好"}
+    ]
+  }'</code></pre><button class="copy-button" aria-label="复制 Messages 请求示例" title="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></svg></button></div>
+<p>典型响应：</p>
+<pre><code>{
+  "id": "msg_...",
+  "type": "message",
+  "role": "assistant",
+  "content": [{"type": "text", "text": "你好！"}],
+  "model": "claude-模型名称",
+  "stop_reason": "end_turn",
+  "usage": {"input_tokens": 10, "output_tokens": 8}
+}</code></pre>
+
+<h3 id="responses">OpenAI Responses</h3>
+<p>使用 <code>POST /v1/responses</code>，以 <code>input</code> 传入文本或多轮消息。</p>
+<div class="code-block"><pre><code>curl https://api.betterrouter.cloud/v1/responses \
+  -H "Authorization: Bearer sk-你的key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "模型名称",
+    "input": "用一句话介绍你自己"
+  }'</code></pre><button class="copy-button" aria-label="复制 Responses 请求示例" title="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0 2 2v7a2 2 0 0 0 2 2h3"/></svg></button></div>
+<p>典型响应中的 <code>output</code> 包含 assistant 消息和文本内容：</p>
+<pre><code>{
+  "id": "resp_...",
+  "object": "response",
+  "status": "completed",
+  "output": [{
+    "type": "message",
+    "role": "assistant",
+    "content": [{
+      "type": "output_text",
+      "text": "我是一个 AI 助手。",
+      "annotations": []
+    }]
+  }]
+}</code></pre>
+
+<h3 id="gemini">Gemini generateContent</h3>
+<p>使用 <code>POST /v1beta/models/{model}:generateContent</code>，模型 ID 写在 URL 中，key 通过 <code>x-goog-api-key</code> 传递。</p>
+<div class="code-block"><pre><code>curl https://api.betterrouter.cloud/v1beta/models/gemini-2.5-flash:generateContent \
+  -H "x-goog-api-key: sk-你的key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "contents": [{
+      "role": "user",
+      "parts": [{"text": "你好"}]
+    }]
+  }'</code></pre><button class="copy-button" aria-label="复制 Gemini 请求示例" title="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0 2 2v7a2 2 0 0 0 2 2h3"/></svg></button></div>
+<p>典型响应从 <code>candidates[0].content.parts</code> 读取生成文本：</p>
+<pre><code>{
+  "candidates": [{
+    "content": {
+      "role": "model",
+      "parts": [{"text": "你好！很高兴认识你。"}]
+    },
+    "finishReason": "STOP"
+  }],
+  "usageMetadata": {
+    "promptTokenCount": 2,
+    "candidatesTokenCount": 8,
+    "totalTokenCount": 10
+  }
+}</code></pre>
+
+<h2 id="images">图片输入</h2>
+<p>支持视觉输入的模型可以在文本问题中附带图片。OpenAI Responses 使用可访问的图片 URL；Gemini 示例使用 Base64 图片数据。图片大小、格式和可用性以具体模型限制为准。</p>
+
+<h3>OpenAI Responses 图片请求</h3>
+<div class="code-block"><pre><code>curl https://api.betterrouter.cloud/v1/responses \
+  -H "Authorization: Bearer sk-你的key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "支持图片输入的模型名称",
+    "input": [{
+      "role": "user",
+      "content": [
+        {"type": "input_text", "text": "请描述这张图片"},
+        {
+          "type": "input_image",
+          "image_url": "https://example.com/photo.jpg",
+          "detail": "auto"
+        }
+      ]
+    }]
+  }'</code></pre><button class="copy-button" aria-label="复制 OpenAI 图片请求示例" title="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></svg></button></div>
+
+<h3>Gemini 图片请求</h3>
+<p>将图片转为 Base64 后填入 <code>inline_data.data</code>，并按图片实际格式填写 MIME type。不要把 <code>data:image/...;base64,</code> 前缀放进 data 值。</p>
+<div class="code-block"><pre><code>curl https://api.betterrouter.cloud/v1beta/models/gemini-2.5-flash:generateContent \
+  -H "x-goog-api-key: sk-你的key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "contents": [{
+      "role": "user",
+      "parts": [
+        {"text": "请描述这张图片"},
+        {
+          "inline_data": {
+            "mime_type": "image/jpeg",
+            "data": "BASE64_IMAGE_DATA"
+          }
+        }
+      ]
+    }]
+  }'</code></pre><button class="copy-button" aria-label="复制 Gemini 图片请求示例" title="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0 2 2v7a2 2 0 0 0 2 2h3"/></svg></button></div>
 
 <h2 id="models">模型</h2>
 <p>可用模型以控制台模型广场和 <code>/v1/models</code> 返回为准。调用时模型名称要写全，和列表里的名称保持一致。</p>
@@ -184,16 +310,23 @@ search.addEventListener('input', function() {
 });
 
 var navLinks = document.querySelectorAll('.side-nav a');
-var observed = document.querySelectorAll('h2[id], #overview');
-var observer = new IntersectionObserver(function(entries) {
-  entries.forEach(function(entry) {
-    if (!entry.isIntersecting) return;
-    navLinks.forEach(function(link) {
-      link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
-    });
+var sections = Array.from(document.querySelectorAll('h2[id], #overview'));
+function updateActiveLink() {
+  var activeSection = sections[0];
+  var marker = window.scrollY + window.innerHeight * 0.25;
+  sections.forEach(function(section) {
+    if (section.offsetTop <= marker) activeSection = section;
   });
-}, {rootMargin:'-20% 0px -70% 0px'});
-observed.forEach(function(section) { observer.observe(section); });
+  if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+    activeSection = document.getElementById('faq');
+  }
+  navLinks.forEach(function(link) {
+    link.classList.toggle('active', link.getAttribute('href') === '#' + activeSection.id);
+  });
+}
+window.addEventListener('scroll', updateActiveLink, {passive:true});
+window.addEventListener('resize', updateActiveLink);
+updateActiveLink();
 </script>
 </body>
 </html>
