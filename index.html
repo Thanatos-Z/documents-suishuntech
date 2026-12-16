@@ -34,6 +34,14 @@ p,li{color:#d4d4db}code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
 pre{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:auto}pre code{color:#e8e8ec}
 .copy-button{position:absolute;right:10px;top:10px;width:32px;height:32px;border:1px solid var(--line);border-radius:8px;background:#1b1b21;color:#aaaab5;display:grid;place-items:center;cursor:pointer}.copy-button:hover{color:#fff;border-color:#484854}.copy-button svg{width:15px;height:15px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:16px 0}
+.api-example{margin:16px 0;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+.api-example>summary{cursor:pointer;list-style:none;padding:14px 18px;font-size:17px;font-weight:650}
+.api-example>summary::-webkit-details-marker{display:none}
+.api-example>summary:before{content:"+";display:inline-block;width:22px;color:var(--accent);font-weight:700}
+.api-example[open]>summary{border-bottom:1px solid var(--line)}
+.api-example[open]>summary:before{content:"−"}
+.api-example>p{margin:16px 18px}
+.api-example>.code-block,.api-example>pre{margin:16px}
 table{width:100%;border-collapse:collapse;margin:16px 0}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}th{color:var(--muted);font-weight:600}td code{overflow-wrap:anywhere}
 footer{margin-top:72px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:24px}
 .no-results{display:none;border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--muted);margin-top:20px}
@@ -322,6 +330,30 @@ document.querySelectorAll('.copy-button').forEach(function(button) {
 
 var search = document.getElementById('search');
 var noResults = document.getElementById('no-results');
+document.querySelectorAll('#protocols, #images').forEach(function(sectionHeading) {
+  var sibling = sectionHeading.nextElementSibling;
+  while (sibling && sibling.tagName !== 'H2') {
+    if (sibling.tagName !== 'H3') {
+      sibling = sibling.nextElementSibling;
+      continue;
+    }
+    var heading = sibling;
+    var content = heading.nextElementSibling;
+    var details = document.createElement('details');
+    details.className = 'api-example';
+    details.id = heading.id;
+    var summary = document.createElement('summary');
+    summary.textContent = heading.textContent;
+    details.appendChild(summary);
+    heading.replaceWith(details);
+    while (content && content.tagName !== 'H3' && content.tagName !== 'H2') {
+      var next = content.nextElementSibling;
+      details.appendChild(content);
+      content = next;
+    }
+    sibling = content;
+  }
+});
 search.addEventListener('input', function() {
   var query = search.value.trim().toLowerCase();
   var matched = 0;
